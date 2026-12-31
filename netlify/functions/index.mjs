@@ -33,5 +33,5 @@ export default async (req)=>{
  }
  if(!constant(req.headers.get('x-telegram-bot-api-secret-token'),webhookSecret()))return new Response('Forbidden',{status:403});
  try{const update=await req.json();await processMessage(update.message);return new Response('ok');}
- catch(e){console.error('Webhook processing failed',e.message==='size'?'size':'remote or processing error');return new Response('retry',{status:503});}
+ catch(e){console.error('Webhook processing failed', ['size','telegram','github','file','target','verification'].includes(e.message) ? e.message : 'internal', Number.isInteger(e.status) ? e.status : 'no-status');return new Response('retry',{status:503});}
 };
