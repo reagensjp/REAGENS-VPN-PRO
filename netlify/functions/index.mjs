@@ -28,6 +28,10 @@ export default async (req)=>{
  // The only administration route is this authenticated setup call. The webhook itself
  // carries Telegram's independent secret header and never receives the GitHub token.
  if(constant(req.headers.get('authorization'),`Bearer ${process.env.GITHUB_TOKEN}`)){
+  if(url.searchParams.get('verify')==='read-only'){
+   try{const result=await gh('/contents/'+encodeURIComponent('REAGENS VPN PRO')+'?ref=main');return Response.json({authorized:true,repository_readable:result.type==='file'&&result.path==='REAGENS VPN PRO'});}
+   catch(e){console.error('GitHub read-only verification failed',Number.isInteger(e.status)?e.status:'no-status');return new Response('GitHub verification failed',{status:502});}
+  }
   try{const result=await tg('setWebhook',{url:url.origin+'/telegram',secret_token:webhookSecret(),allowed_updates:['message'],max_connections:1,drop_pending_updates:false});return Response.json({ok:true,webhook_set:result,drop_pending_updates:false});}
   catch(e){console.error('Webhook registration failed');return new Response('Registration failed',{status:502});}
  }
