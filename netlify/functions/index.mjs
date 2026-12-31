@@ -32,6 +32,11 @@ export default async (req)=>{
    try{const result=await gh('/contents/'+encodeURIComponent('REAGENS VPN PRO')+'?ref=main');return Response.json({authorized:true,repository_readable:result.type==='file'&&result.path==='REAGENS VPN PRO'});}
    catch(e){console.error('GitHub read-only verification failed',Number.isInteger(e.status)?e.status:'no-status');return new Response('GitHub verification failed',{status:502});}
   }
+  if(url.searchParams.get('verify')==='write-test'){
+   const branch='zapia-permission-check-'+Date.now(), file='.zapia-permission-check';let created=false;
+   try{const main=await gh('/git/ref/heads/main');await gh('/git/refs','POST',{ref:'refs/heads/'+branch,sha:main.object.sha});created=true;const written=await gh('/contents/'+file,'PUT',{message:'Temporary permission check',content:Buffer.from('temporary check').toString('base64'),branch});const check=await gh('/contents/'+file+'?ref='+branch);if(check.path!==file)throw Error('verification');await gh('/contents/'+file,'DELETE',{message:'Remove temporary permission check',sha:check.sha,branch});await gh('/git/refs/heads/'+branch,'DELETE');created=false;return Response.json({authorized:true,temporary_branch_write:true,temporary_branch_removed:true});}
+   catch(e){if(created)try{await gh('/git/refs/heads/'+branch,'DELETE');}catch{}console.error('GitHub temporary write verification failed',Number.isInteger(e.status)?e.status:'no-status',e.endpoint||'other');return new Response('Temporary GitHub write verification failed',{status:502});}
+  }
   try{const result=await tg('setWebhook',{url:url.origin+'/telegram',secret_token:webhookSecret(),allowed_updates:['message'],max_connections:1,drop_pending_updates:false});return Response.json({ok:true,webhook_set:result,drop_pending_updates:false});}
   catch(e){console.error('Webhook registration failed');return new Response('Registration failed',{status:502});}
  }
