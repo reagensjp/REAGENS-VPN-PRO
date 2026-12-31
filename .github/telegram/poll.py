@@ -176,11 +176,11 @@ def process(update):
     except ValueError:
         tell('El documento debe tener entre 1 byte y 512 KB. No se cambio main.')
         return
-    clear_pending()
     if url:
         tell('Propuesta para ' + selected[1].rstrip() + ': ' + url + '\nMain no fue modificado.')
     else:
         tell('El archivo es igual a la version actual. No se creo una propuesta ni se cambio main.')
+    clear_pending()
 
 
 def main():
