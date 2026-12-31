@@ -1,3 +1,11 @@
 [build]
   publish = "public"
   functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[redirects]]
+  from = "/telegram"
+  to = "/.netlify/functions/index"
+  status = 200
