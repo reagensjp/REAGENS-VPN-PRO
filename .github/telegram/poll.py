@@ -23,6 +23,8 @@ def call(url, payload=None, headers=None, method=None):
                                  headers={'Content-Type': 'application/json', **(headers or {})})
     try:
         with urllib.request.urlopen(req, timeout=30) as response:
+            if response.status == 204:
+                return None
             return json.load(response)
     except urllib.error.HTTPError as error:
         # Never log URLs or response bodies: Telegram URLs contain secrets.
