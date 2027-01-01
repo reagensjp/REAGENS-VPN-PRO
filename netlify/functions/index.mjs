@@ -33,5 +33,8 @@ export default async (req)=>{
  }
  if(!constant(req.headers.get('x-telegram-bot-api-secret-token'),webhookSecret()))return new Response('Forbidden',{status:403});
  try{const update=await req.json();await processMessage(update.message);return new Response('ok');}
- catch(e){console.error('Webhook processing failed', ['size','telegram','github','file','target','verification'].includes(e.message) ? e.message : 'internal', Number.isInteger(e.status) ? e.status : 'no-status',e.endpoint||'none');return new Response('retry',{status:503});}
+ catch(e){console.error('Webhook processing failed', ['size','telegram','github','file','target','verification'].includes(e.message) ? e.message : 'internal', Number.isInteger(e.status) ? e.status : 'no-status',e.endpoint||'none');
+  const reason=e.status===403?'GitHub rechazó el permiso de escritura.':e.message==='size'?'El archivo debe pesar entre 1 byte y 512 KB.':e.message==='verification'?'GitHub no confirmó el contenido subido.':'Hubo un error de conexión o procesamiento.';
+  try{await tell('No pude confirmar la actualización del archivo. '+reason+' Revisa main antes de reenviarlo para evitar duplicados.');return new Response('notified');}catch{ return new Response('retry',{status:503});}
+ }
 };
